@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blackwell’s – Broad Street, Oxford</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f9f9fb; color: #222; }
+    h1, h2, h3, h4 { font-family: 'Merriweather', serif; }
+    .navbar { background: #1e2a38; }
+    .navbar-brand span { color: #ffd700; }
+    .navbar .nav-link { color: #fff !important; }
+    .navbar .nav-link:hover { color: #ffd700 !important; }
+    .hero { background: url('https://upload.wikimedia.org/wikipedia/commons/f/fd/Blackwell%27s_Bookshop%2C_Broad_Street%2C_Oxford.jpg') center/cover no-repeat; color: #fff; padding: 6rem 2rem; text-align: center; position: relative; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+    .hero > div { position: relative; z-index: 1; }
+    .card { border: none; border-radius: 1rem; overflow: hidden; transition: .2s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,.15); }
+    .card-img-top { height: 220px; object-fit: cover; }
+    .btn { border-radius: 50px; font-weight: 600; }
+    .cart-empty { text-align: center; opacity: .85; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#home">
+        <img src="https://cdn-icons-png.flaticon.com/512/29/29302.png" alt="Logo" width="28" height="28">
+        <span class="fw-bold">Blackwell’s Oxford</span>
+      </a>
+      <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#library">Library</a></li>
+          <li class="nav-item"><a class="nav-link" href="#cart">Cart <span id="cart-count" class="badge bg-warning text-dark">0</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div>
+      <h1 class="display-4 fw-bold">Welcome to Blackwell’s, Oxford</h1>
+      <p class="lead">A world of books beneath Broad Street – discover rare, academic, and inspiring works.</p>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <div class="container my-5">
+    <!-- Library -->
+    <section id="library" class="mb-5">
+      <h2>Library</h2>
+      <div class="row" id="library-cards"></div>
+    </section>
+
+    <!-- Cart -->
+    <section id="cart" class="mb-5">
+      <h2>Cart</h2>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Book</th>
+              <th>Price</th>
+              <th style="width:120px;">Qty</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cart-table-body"></tbody>
+        </table>
+      </div>
+      <div id="cart-empty-state" class="alert alert-secondary cart-empty">Your cart is empty.</div>
+
+      <ul class="list-unstyled mt-3">
+        <li><strong>Items Total:</strong> <span id="items-total">£0.00</span></li>
+        <li><strong>Discount:</strong> <span id="discount-total">£0.00</span></li>
+        <li><strong>Grand Total:</strong> <span id="grand-total">£0.00</span></li>
+      </ul>
+
+      <button class="btn btn-success mt-3" data-bs-toggle="modal" data-bs-target="#checkoutModal">Proceed to Checkout</button>
+    </section>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="checkout-form">
+          <div class="modal-header">
+            <h5 class="modal-title">Checkout & Payment</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="custName" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" id="custEmail" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Address</label>
+              <textarea id="custAddress" class="form-control" rows="2" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Payment Method</label>
+              <select id="paymentMethod" class="form-select" required>
+                <option value="" disabled selected>Choose…</option>
+                <option value="Card">Card</option>
+                <option value="COD">Cash on Delivery</option>
+                <option value="Wallet">Mobile Wallet</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Payment Account Number</label>
+              <input type="text" id="paymentAccount" class="form-control" placeholder="1234-5678-9012" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Pay & Download Invoice</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+
+    const books = [
+      { id: 1, title: "Book 1", price: 15, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRketzqG0S2rvbtqOzHA0eh3RV2lKz2weRaDg&s" },
+      { id: 2, title: "Book 2", price: 20, img: "https://m.media-amazon.com/images/I/71oEQCeQovL._UF1000,1000_QL80_.jpg" },
+      { id: 3, title: "Book 3", price: 18, img: "https://collins.co.uk/cdn/shop/products/9780008322595.jpg?v=1758208556&width=500" },
+      { id: 4, title: "Book 4", price: 22, img: "https://www.cgpbooks.co.uk/app_/responsive/CGPBooks/media/product/ks4/patb43d/patb43d-cover.jpg" },
+      { id: 5, title: "Book 5", price: 25, img: "https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781506297491/mcat-physics-and-math-review-2026-2027-9781506297491_lg.jpg" },
+      { id: 6, title: "Book 6", price: 30, img: "https://i.ebayimg.com/images/g/StwAAOSwQY5mqCCP/s-l400.jpg" },
+      { id: 7, title: "Book 7", price: 12, img: "https://cdn.ebookselibrary.com/public/images/book_img/1727603900.JPG" },
+      { id: 8, title: "Book 8", price: 16, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQndMQmKmuA1Ra6ywCgxzyRaa9K0frPmO_nlA&s" },
+      { id: 9, title: "Book 9", price: 28, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7Hr1q7D17KKdFl-G18qy3oqGVZbBRxruVlQ&s" },
+      { id: 10, title: "Book 10", price: 35, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQ_uMqRYleFHxYKc6T9NeYAd8pQS0A2UI91A&s" },
+      { id: 11, title: "Book 11", price: 27, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQt6t3U0d37Ru4FVcIuSguldc8DpQAovIKsVw&s" },
+      { id: 12, title: "Book 12", price: 19, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8krLrXCSHt0q0MvN9-saC9ojgluZuKUw53A&s" }
+    ];
+
+    let cart = [];
+
+    function renderLibrary() {
+      document.getElementById("library-cards").innerHTML = books.map(b => `
+        <div class="col-md-3 mb-4">
+          <div class="card shadow-sm h-100">
+            <img src="${b.img}" class="card-img-top" alt="${b.title}">
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">${b.title}</h5>
+              <span class="badge text-bg-dark mb-2">£${b.price.toFixed(2)}</span>
+              <button class="btn btn-primary mt-auto" onclick="addToCart(${b.id})">Add to Cart</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    renderLibrary();
+
+    function addToCart(id) {
+      const book = books.find(b => b.id === id);
+      const item = cart.find(i => i.id === id);
+      if(item) item.qty++; else cart.push({...book, qty:1});
+      updateCart();
+    }
+
+    function changeQty(id, val) {
+      const item = cart.find(i=>i.id===id);
+      if(item){ item.qty=parseInt(val); if(item.qty<=0) removeItem(id);}
+      updateCart();
+    }
+
+    function removeItem(id){ cart=cart.filter(i=>i.id!==id); updateCart(); }
+
+    function updateCart() {
+      const tbody = document.getElementById("cart-table-body");
+      const cartCount = document.getElementById("cart-count");
+      tbody.innerHTML = "";
+      let total = 0;
+      cart.forEach(item=>{
+        const sub=item.qty*item.price;
+        total+=sub;
+        tbody.innerHTML+=`
+          <tr>
+            <td>${item.title}</td>
+            <td>£${item.price.toFixed(2)}</td>
+            <td><input type="number" min="1" value="${item.qty}" class="form-control form-control-sm" onchange="changeQty(${item.id}, this.value)"></td>
+            <td>£${sub.toFixed(2)}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeItem(${item.id})">x</button></td>
+          </tr>`;
+      });
+      document.getElementById("cart-empty-state").style.display = cart.length ? "none" : "block";
+      cartCount.textContent = cart.reduce((a,i)=>a+i.qty,0);
+      document.getElementById("items-total").textContent="£"+total.toFixed(2);
+      document.getElementById("grand-total").textContent="£"+total.toFixed(2);
+    }
+
+    // Checkout
+    document.getElementById("checkout-form").addEventListener("submit", e=>{
+      e.preventDefault();
+      if(cart.length===0){alert("Cart is empty!"); return;}
+      const name=document.getElementById("custName").value;
+      const email=document.getElementById("custEmail").value;
+      const address=document.getElementById("custAddress").value;
+      const payment=document.getElementById("paymentMethod").value;
+      const account=document.getElementById("paymentAccount").value;
+      const doc=new jsPDF();
+      const today=new Date().toLocaleDateString();
+      const orderId="ORD-"+Math.floor(Math.random()*1000000);
+
+      doc.setFontSize(18);
+      doc.text("Blackwell’s Oxford - Invoice", 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Order ID: ${orderId}`, 20, 30);
+      doc.text(`Date: ${today}`, 20, 36);
+      doc.text(`Customer: ${name}`, 20, 46);
+      doc.text(`Email: ${email}`, 20, 52);
+      doc.text(`Address: ${address}`, 20, 58);
+      doc.text(`Payment Method: ${payment}`, 20, 64);
+      doc.text(`Account Number: ${account}`, 20, 70);
+
+      let y=80; let total=0;
+      doc.text("Book", 20, y); doc.text("Qty", 120, y); doc.text("Price", 140, y); doc.text("Subtotal", 170, y);
+      doc.line(20, y+2, 200, y+2); y+=10;
+
+      cart.forEach(item=>{
+        const sub=item.qty*item.price; total+=sub;
+        doc.text(item.title,20,y); doc.text(String(item.qty),120,y); doc.text("£"+item.price.toFixed(2),140,y); doc.text("£"+sub.toFixed(2),170,y);
+        y+=8;
+      });
+
+      doc.line(20,y,200,y); y+=10;
+      doc.text(`Grand Total: £${total.toFixed(2)}`,140,y); y+=20;
+      doc.setFontSize(11); doc.text("Thank you for shopping with us!",20,y);
+
+      // Save PDF
+      doc.save(`invoice_${orderId}.pdf`);
+
+      // Save transaction in localStorage
+      const transactions = JSON.parse(localStorage.getItem("transactions")||"[]");
+      transactions.push({orderId, name, email, account, total, date:today});
+      localStorage.setItem("transactions", JSON.stringify(transactions));
+
+      alert(`Payment Successful! Transaction ID: ${orderId}`);
+      cart=[]; updateCart();
+      bootstrap.Modal.getInstance(document.getElementById("checkoutModal")).hide();
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
